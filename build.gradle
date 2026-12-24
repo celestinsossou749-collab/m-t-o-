@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' version '8.5.2' }
+
+// Les .java restent à la racine : ils sont copiés dans build/ avant la compilation
+def sources = layout.buildDirectory.dir('sources-java').get().asFile
+
+android {
+    namespace 'bj.meteo.benin'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'bj.meteo.benin'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        encoding 'UTF-8'
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = [sources]
+        }
+    }
+}
+
+def copier = tasks.register('copierSources', Copy) {
+    from(projectDir) { include '*.java' }
+    into sources
+}
+tasks.named('preBuild') { dependsOn copier }
